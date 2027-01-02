@@ -12,11 +12,14 @@ def load_cmapss(path):
     """Load a C-MAPSS text file into a DataFrame"""
     df = pd.read_csv(path, sep=r"\s+", header=None, names=COLUMNS)
     return df
-def add_rul(df):
+
+def add_rul(df, max_rul=None):
     """Add a column 'RUL' with the number of cycles left before failure."""
     df = df.copy()
     max_cycle = df.groupby("unit")["cycle"].transform("max")
     df["RUL"] = max_cycle - df["cycle"]
+    if max_rul is not None:
+        df["RUL"] = df["RUL"].clip(upper=max_rul)
     return df
 
 def split_by_engine(df, val_fraction=0.2, seed=42):
